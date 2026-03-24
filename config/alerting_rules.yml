@@ -1,0 +1,55 @@
+groups:
+  - name: llm_alerts
+    rules:
+      - alert: HighLatencyP95
+        expr: histogram_quantile(0.95, rate(llm_request_duration_seconds_bucket[5m])) > 5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "LLM p95 latency exceeds 5 seconds"
+          description: "The 95th percentile latency for {{ $labels.model }} on {{ $labels.endpoint }} is {{ $value }}s, exceeding the 5s threshold."
+
+      - alert: HighErrorRate
+        expr: |
+          (
+            sum(rate(llm_request_errors_total[5m])) by (model)
+            /
+            sum(rate(llm_requests_total[5m])) by (model)
+          ) * 100 > 5
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "LLM error rate exceeds 5%"
+          description: "Error rate for {{ $labels.model }} is {{ $value }}%, exceeding the 5% threshold."
+
+      - alert: TokenBudgetExceeded
+        expr: |
+          sum(increase(llm_input_tokens_total[1h])) by (model)
+          + sum(increase(llm_output_tokens_total[1h])) by (model)
+          > 50000
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Hourly token budget exceeded"
+          description: "Model {{ $labels.model }} has consumed {{ $value }} tokens in the last hour, exceeding the 50K budget."
+
+      - alert: OllamaUnreachable
+        expr: up{job="llm-app"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "LLM application is unreachable"
+          description: "The LLM application has been unreachable for more than 1 minute."
+
+      - alert: HighActiveRequests
+        expr: sum(llm_active_requests) by (model) > 10
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High number of concurrent LLM requests"
+          description: "{{ $labels.model }} has {{ $value }} active requests, indicating potential bottleneck."

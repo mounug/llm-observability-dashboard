@@ -1,0 +1,82 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "panels": [
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "thresholds": { "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 30000 }, { "color": "red", "value": 50000 }] } }, "overrides": [] },
+      "gridPos": { "h": 4, "w": 8, "x": 0, "y": 0 },
+      "id": 1,
+      "options": { "colorMode": "value", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "title": "Input Tokens (1h)",
+      "type": "stat",
+      "targets": [{ "expr": "sum(increase(llm_input_tokens_total[1h])) by (model)", "legendFormat": "{{ model }}" }]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "thresholds": { "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 30000 }, { "color": "red", "value": 50000 }] } }, "overrides": [] },
+      "gridPos": { "h": 4, "w": 8, "x": 8, "y": 0 },
+      "id": 2,
+      "options": { "colorMode": "value", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "title": "Output Tokens (1h)",
+      "type": "stat",
+      "targets": [{ "expr": "sum(increase(llm_output_tokens_total[1h])) by (model)", "legendFormat": "{{ model }}" }]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "thresholds": { "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 50000 }] } }, "overrides": [] },
+      "gridPos": { "h": 4, "w": 8, "x": 16, "y": 0 },
+      "id": 3,
+      "options": { "colorMode": "value", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "title": "Total Tokens (1h Budget)",
+      "type": "stat",
+      "targets": [{ "expr": "sum(increase(llm_input_tokens_total[1h])) + sum(increase(llm_output_tokens_total[1h]))", "legendFormat": "total" }]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "id": 4,
+      "options": { "tooltip": { "mode": "multi" }, "legend": { "displayMode": "table" } },
+      "title": "Token Consumption Over Time",
+      "type": "timeseries",
+      "targets": [
+        { "expr": "sum(rate(llm_input_tokens_total[5m])) by (model) * 60", "legendFormat": "input/min {{ model }}" },
+        { "expr": "sum(rate(llm_output_tokens_total[5m])) by (model) * 60", "legendFormat": "output/min {{ model }}" }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "id": 5,
+      "options": { "tooltip": { "mode": "multi" } },
+      "title": "Tokens per Request Distribution",
+      "type": "timeseries",
+      "targets": [
+        { "expr": "histogram_quantile(0.50, sum(rate(llm_tokens_per_request_bucket[5m])) by (le))", "legendFormat": "p50" },
+        { "expr": "histogram_quantile(0.95, sum(rate(llm_tokens_per_request_bucket[5m])) by (le))", "legendFormat": "p95" }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": {}, "overrides": [] },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 12 },
+      "id": 6,
+      "options": { "tooltip": { "mode": "multi" } },
+      "title": "Token Usage by Endpoint",
+      "type": "timeseries",
+      "targets": [
+        { "expr": "sum(rate(llm_input_tokens_total[5m])) by (endpoint) * 60", "legendFormat": "input {{ endpoint }}" },
+        { "expr": "sum(rate(llm_output_tokens_total[5m])) by (endpoint) * 60", "legendFormat": "output {{ endpoint }}" }
+      ]
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 38,
+  "tags": ["llm", "tokens"],
+  "time": { "from": "now-1h", "to": "now" },
+  "title": "Token Usage",
+  "uid": "llm-tokens",
+  "version": 1
+}

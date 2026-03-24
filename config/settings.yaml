@@ -1,0 +1,18 @@
+# LLM Observability Dashboard — Configuration
+
+ollama:
+  base_url: "http://localhost:11434"
+  model: "llama3"
+  timeout: 120
+
+server:
+  host: "0.0.0.0"
+  port: 8000
+
+prometheus:
+  port: 8000  # served on same port via /metrics endpoint
+
+alerting:
+  latency_p95_threshold_seconds: 5.0
+  error_rate_threshold_percent: 5.0
+  token_budget_per_hour: 50000
